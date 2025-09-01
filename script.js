@@ -39,12 +39,24 @@ function testSearch() {
 function testModal() {
     console.log('=== PRUEBA DE MODAL ===');
     
+    // Verificar que los elementos del modal estén disponibles
+    if (!productModal) {
+        productModal = document.getElementById('productModal');
+        console.log('Modal encontrado en test:', productModal);
+    }
+    
+    if (!modalBody) {
+        modalBody = document.querySelector('.modal-body');
+        console.log('Modal body encontrado en test:', modalBody);
+    }
+    
     if (products.length > 0) {
         const firstProduct = products[0];
         console.log('Abriendo modal para:', firstProduct);
         viewProduct(firstProduct.id);
     } else {
         console.error('No hay productos para probar');
+        alert('No hay productos disponibles para probar');
     }
     
     console.log('=== FIN DE PRUEBA ===');
@@ -408,6 +420,17 @@ function viewProduct(productId) {
     console.log('productModal elemento:', productModal);
     console.log('modalBody elemento:', modalBody);
     
+    // Verificar que el modal esté disponible
+    if (!productModal) {
+        productModal = document.getElementById('productModal');
+        console.log('Modal encontrado:', productModal);
+    }
+    
+    if (!modalBody) {
+        modalBody = document.querySelector('.modal-body');
+        console.log('Modal body encontrado:', modalBody);
+    }
+    
     // Fallback: buscar elementos del modal si no están disponibles
     if (!productModal) {
         console.log('🔧 Buscando productModal...');
@@ -473,7 +496,10 @@ function viewProduct(productId) {
         // Imagen de producto WPC
         imageContent = `
             <div class="modal-image">
-                <img src="${product.image}" alt="${product.name}" class="product-modal-image" style="max-width: 100%; max-height: 400px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);">
+                <img src="${product.image}" alt="${product.name}" class="product-modal-image" style="max-width: 100%; max-height: 600px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); cursor: pointer;" onclick="openImageZoomFromProduct('${product.image}', '${product.name}')">
+                <div class="image-zoom-hint" style="text-align: center; margin-top: 1rem; color: #666; font-size: 0.9rem;">
+                    <i class="fas fa-search-plus"></i> Hacer clic en la imagen para ampliarla
+                </div>
             </div>
         `;
     } else {
@@ -606,6 +632,29 @@ function openImageZoomFromCard(productId) {
     
     // Abrir el modal de imagen ampliada
     openImageZoom();
+}
+
+// Función para abrir modal de imagen ampliada desde imagen de producto individual
+function openImageZoomFromProduct(imageSrc, productName) {
+    console.log('Abriendo modal de imagen ampliada para imagen:', imageSrc);
+    
+    const imageZoomModal = document.getElementById('imageZoomModal');
+    const imageZoomImage = document.getElementById('imageZoomImage');
+    const imageZoomInfo = document.getElementById('imageZoomInfo');
+    const imageZoomNav = document.getElementById('imageZoomNav');
+    
+    // Configurar imagen ampliada
+    imageZoomImage.src = imageSrc;
+    imageZoomInfo.innerHTML = `
+        <strong>${productName}</strong>
+    `;
+    
+    // No mostrar navegación para imágenes individuales
+    imageZoomNav.innerHTML = '';
+    
+    // Mostrar modal
+    imageZoomModal.style.display = 'block';
+    document.body.style.overflow = 'hidden';
 }
 
 function closeImageZoom() {
